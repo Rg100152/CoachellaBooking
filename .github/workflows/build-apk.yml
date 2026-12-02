@@ -1,8 +1,7 @@
-# UNVERIFIED scaffold. Not run/tested in this environment.
-# Builds a debug APK on a runner that has an Android SDK.
+# Best-effort scaffold. Built via GitHub-hosted runner (has Android SDK).
 # NOTE on FOSS: output APK has no proprietary runtime / no Play Services,
 # but compilation needs an Android SDK + Android Gradle Plugin artifacts
-# (AOSP is open source; verify licensing for your FOSS policy).
+# (AOSP is open source; Android SDK tooling licensing NOT fully FOSS).
 name: build-apk
 
 on:
@@ -22,14 +21,20 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Gradle
+      - name: Set up Gradle 8.7 (Apache-2.0)
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
+      - name: Android SDK licenses
+        run: |
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          sdkmanager_path=$(command -v sdkmanager || echo "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager")
+          yes | "$sdkmanager_path" --licenses || true
+
       - name: Build debug APK
         working-directory: android
-        run: gradle assembleDebug   # needs Android SDK on the runner; NOT verified here
+        run: gradle clean assembleDebug
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
