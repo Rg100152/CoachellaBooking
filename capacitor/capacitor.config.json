@@ -1,0 +1,8 @@
+{
+  "appId": "com.coachellabooking",
+  "appName": "CoachellaBooking",
+  "webDir": "../www",
+  "server": {
+    "cleartext": true
+  }
+}

@@ -15,7 +15,7 @@
 | **Step 1** — `config.py`, `requirements.txt`, `pytest.ini`, `utils/helpers.py` (CHL-XXXXXX refs, UTC/lock helpers), skeleton dirs | ✅ done; verified |
 | **Step 2** — `core/db_manager.py`, full SQLite schema, `utils/seed_data.py`, `transaction()` (`BEGIN IMMEDIATE`), WAL, FK-on, idempotent seed | ✅ done; verified on real DB |
 | **Tests** | ✅ **6 passed** (`python3 -m pytest`); full suite lands in Step 7 |
-| **Step 3** — Flask `app.py` + `templates/` (event list, detail, checkout, ticket) | ⏳ **not yet added** |
+| **Step 3** — Flask `app.py` + **plain HTML/CSS/JS `www/`** + JSON API (event list/detail); **Capacitor scaffold** (`capacitor/`, hybrid 'c') | ✅ **minimal added**, verified running; **Capacitor APK not verified** |
 | **Step 4** — `seat_allocator`, `booking_engine`, `payment_handler` (dummy) | ⏳ pending |
 | **Step 5** — `ticket_generator` (QR), `/verify`, `ticket.html` | ⏳ pending |
 | **Step 6** — admin | ⏳ pending |
@@ -40,7 +40,7 @@
 
 ```
 CoachellaBooking/
-├── app.py                 # Step 3 (NOT yet added)
+├── app.py                 # Flask backend + JSON API + serves www/ (Step 3 minimal)
 ├── config.py
 ├── requirements.txt
 ├── pytest.ini
@@ -51,9 +51,10 @@ CoachellaBooking/
 │   └── ...                # event_manager, seat_allocator, booking_engine,
 │                          # payment_handler, ticket_generator (Steps 3–5)
 ├── utils/  seed_data.py  helpers.py
-├── templates/  static/    # Step 3+
+├── www/                   # plain HTML + CSS + JS frontend (Step 3; Capacitor webDir)
 ├── tests/                 # pytest (conftest + smoke; full suite Step 7)
-├── android/               # FOSS Android WebView shell (unverified)
+├── android/               # FOSS Kotlin Android WebView shell (verified v1.1-kotlin; fallback)
+├── capacitor/             # hybrid 'c': Capacitor shell scaffold (UNVERIFIED; see capacitor/README.md)
 │   ├── app/src/main/...   # MainActivity.kt (Kotlin, AOSP WebView), manifest, strings
 │   ├── logo.svg
 │   ├── screenshots/README.md
@@ -73,8 +74,10 @@ python3 utils/seed_data.py                        # create + seed coachella.db
 python3 -m pytest                                 # 6 passed
 ```
 
-`app.py` + web templates are **Step 3** and not in this repo yet; `python3 app.py`
-will work once added. Seed creates event **Coachella 2027** + ticket types
+`app.py` + plain `www/` (HTML/CSS/JS) are **Step 3 minimal**; `python3 app.py`
+(sets `PORT`, default `5000`; run on another port if 5000 is busy, e.g. `PORT=5055`).
+Serves `www/` at `/` + JSON API `/api/events`, `/api/events/<id>`, `/api/health`.
+**Step 4 (booking/payment/QR) pending.** Seed creates event **Coachella 2027** + ticket types
 (General (GA) ₹1490, GA+ ₹2490, VIP ₹3990; prices stored in **paise**;
 `max_per_user` 4/4/2).
 
@@ -96,15 +99,23 @@ will work once added. Seed creates event **Coachella 2027** + ticket types
 
 APK **installs**, but **can't book yet** (honest):
 
-- **Step 3 pending:** Flask **`app.py` + `templates/`** not added yet.
-- **No backend bundled.** It's a thin shell; `server_url` default `http://10.0.2.2:5000` (**emulator→host**, **not reachable by other phones**).
-- To actually **use**: finish **Step 3**, run a **public reachable** Flask `CoachellaBooking` server, set `app/src/main/res/values/strings.xml` **`server_url`**, **rebuild**, update the release.
+- **Step 3 minimal added** (`app.py` + `www/` + API), but **Step 4 booking/payment pending.** 
+- **No backend bundled.** Thin shell; `server_url` default `http://10.0.2.2:5000` (**emulator→host**, **not reachable by other phones**).
+- To actually **use**: **Step 4**, run a **public reachable** Flask `CoachellaBooking` server, set `server_url`, **rebuild**, update the release.
 
 ---
 
-## 📱 Android shell
+## 📱 Android shell — hybrid 'c': HTML/CSS/JS + Capacitor + Flask (+ Kotlin fallback)
 
-`android/` loads the Flask server URL in a WebView. **Kotlin** (`MainActivity.kt`). **No Play Services, no proprietary libs.**
+**Hybrid 'c' chosen:** **Flask backend** + **plain HTML/CSS/JS frontend** (`www/`) + **Capacitor shell**. **No Play Services, no proprietary libs.**
+
+### Capacitor shell (`capacitor/`, FOSS, UNVERIFIED scaffold)
+- Replaces hand-written Kotlin `MainActivity.kt`; **FOSS** Capacitor; **still needs Android SDK + Gradle + JDK + Node**; **no verified Capacitor APK built/uploaded**; see `capacitor/README.md`. 
+- `cd capacitor && npm install && npx cap add android && npx cap sync android && (cd android && ./gradlew assembleDebug)`. 
+- `webDir ../www`; backend stays Flask; `server.url`/`window.COCACHELLA_API_BASE` for remote mode. **Capacitor wraps frontend only; does NOT replace Flask + SQLite + ACID + payments + QR + admin.**
+
+### Kotlin fallback (`android/`, verified `v1.1-kotlin`)
+**Not removed** until Capacitor verified. `android/` loads the Flask server URL in a WebView. **Kotlin** (`MainActivity.kt`).
 
 - Point `app/src/main/res/values/strings.xml` `server_url` at your server
   (default `http://10.0.2.2:5000` = emulator→host localhost).
