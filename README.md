@@ -19,9 +19,9 @@
 | **Step 4** — `seat_allocator`, `booking_engine`, `payment_handler` (dummy) | ⏳ pending |
 | **Step 5** — `ticket_generator` (QR), `/verify`, `ticket.html` | ⏳ pending |
 | **Step 6** — admin | ⏳ pending |
-| **Android shell** — `android/` pure-AOSP WebView app, zero deps | ✅ **scaffold only**, unverified |
-| **APK built** | ❌ **No.** This environment has **no Android SDK / `android.jar` / `sdkmanager` / build-tools** (and `Gradle 4.4.1`, no `gradlew`). **No `.apk` is produced or claimed.** |
-| **GitHub upload** | see repo; **source** pushed, **no APK artifact** |
+| **Android shell** — `android/` pure-AOSP WebView app, zero deps | ✅ built; **no Play Services / no proprietary libs** |
+| **APK built** | ✅ **Real signed DEBUG APK** built by GitHub Actions `build-apk`; see **[APK download](#-apk-download)**. Not release-signed, not Play-Store-ready; **not FOSS-verified build**. |
+| **GitHub upload** | source pushed + **`app-debug.apk` in Release `v1.0`** (`Rg100152/CoachellaBooking`) |
 | **Logo** | ✅ hand-written FOSS `android/logo.svg` (no proprietary art) |
 | **Screenshots** | ❌ **No real screenshots.** No built app, no headless-browser capture tool, **AI image generation unavailable (`Invalid credential`).** See `android/screenshots/README.md`. |
 
@@ -32,7 +32,7 @@
 - **Code:** MIT (`LICENSE`).
 - **Stack:** Flask, SQLite, Jinja2, Flask-WTF, `qrcode` (pure-Python/Pillow), pytest, gunicorn — all open source. **No proprietary payment gateway** (dummy first; Razorpay `# TODO` hook later). **No Google Play Services / proprietary SDKs** in the Android app.
 - **Android:** **AOSP** (open source); pure `android.app.Activity` + `WebView`, **zero dependencies**. Android Gradle Plugin `com.android.application` is Apache-2.0.
-- **Build caveat (honest):** producing an `.apk` requires an **Android SDK + build-tools** on the machine. That isn't installable here offline, and strict FOSS tooling for Android builds isn't a drop-in replacement. **Not claiming FOSS-verified APK build.** The included `.github/workflows/build-apk.yml` is an **unverified scaffold**.
+- **Build caveat (honest):** producing an `.apk` requires an **Android SDK + build-tools** + Android Gradle Plugin artifacts (AOSP is open source; Android SDK tooling licensing is **not fully FOSS**; no drop-in FOSS replacement). **App itself is FOSS; build is not FOSS-verified.** `.github/workflows/build-apk.yml` was **used successfully** to build + upload `app-debug.apk`.
 
 ---
 
@@ -58,7 +58,7 @@ CoachellaBooking/
 │   ├── logo.svg
 │   ├── screenshots/README.md
 │   └── settings.gradle build.gradle app/build.gradle gradle.properties
-└── .github/workflows/build-apk.yml   # UNVERIFIED APK scaffold
+└── .github/workflows/build-apk.yml   # build-apk workflow (CI -> APK artifact)
 ```
 
 ---
@@ -80,18 +80,37 @@ will work once added. Seed creates event **Coachella 2027** + ticket types
 
 ---
 
-## 📱 Android shell (no APK produced here)
+## 📦 APK download
+
+**⬇️ [Download app-debug.apk](https://github.com/Rg100152/CoachellaBooking/releases/download/v1.0/app-debug.apk)**
+· [Release v1.0](https://github.com/Rg100152/CoachellaBooking/releases/tag/v1.0)
+· [All releases](https://github.com/Rg100152/CoachellaBooking/releases)
+
+- **What it is:** real **signed DEBUG** APK; pure-**AOSP WebView**; **no Google Play Services**, no proprietary libs; **zero dependencies**; built by `.github/workflows/build-apk.yml` (`gradle clean assembleDebug`, run `46953929176`; verified with `file` + APK Signing Block + `AndroidManifest`/`classes.dex`/`classes2.dex`/`resources.arsc`).
+- **Rebuild yourself:** `cd android && gradle assembleDebug` (Android SDK + Gradle **8.7**+ + JDK **17**; `gradlew` **not** vendored) **or** `gh workflow run build-apk.yml`. 
+- **Install on Android:** Settings → Security/Privacy → **Install unknown apps** → allow your browser/Files app; tap `app-debug.apk` → **Install** → **Open**; **or** `adb install -r app-debug.apk`. **Not** a Play Store app; **debug-signed**, not release-signed.
+- **FOSS:** app code is FOSS; **build tooling not FOSS-verified** (Android SDK + Android Gradle Plugin artifacts; no drop-in FOSS replacement).
+
+### ⚠️ Can anyone download + **use** it?
+
+APK **installs**, but **can't book yet** (honest):
+
+- **Step 3 pending:** Flask **`app.py` + `templates/`** not added yet.
+- **No backend bundled.** It's a thin shell; `server_url` default `http://10.0.2.2:5000` (**emulator→host**, **not reachable by other phones**).
+- To actually **use**: finish **Step 3**, run a **public reachable** Flask `CoachellaBooking` server, set `app/src/main/res/values/strings.xml` **`server_url`**, **rebuild**, update the release.
+
+---
+
+## 📱 Android shell
 
 `android/` loads the Flask server URL in a WebView. **No Play Services, no proprietary libs.**
 
 - Point `app/src/main/res/values/strings.xml` `server_url` at your server
   (default `http://10.0.2.2:5000` = emulator→host localhost).
+- `android/` uses `com.android.application` **8.5.0** (Apache-2.0); `compileSdk 34`; `minSdk 24`; `targetSdk 34`; `namespace com.coachellabooking`.
 - Build on a machine **with Android SDK**: `cd android && gradle assembleDebug`
-  (Gradle **8.7**+, JDK **17**; `gradlew` not vendored). **Unverified.**
-- Or use the **unverified** `.github/workflows/build-apk.yml` (Temurin JDK 17 + Gradle, artifact upload).
-
-**No `.apk` is built or uploaded from this environment**, and FOSS-only tooling can't
-replace the Android SDK build step.
+  (Gradle **8.7**+, JDK **17**; `gradlew` not vendored).
+- Or use `.github/workflows/build-apk.yml` (Temurin JDK 17 + Gradle + Android SDK on runner + artifact upload).
 
 ---
 
