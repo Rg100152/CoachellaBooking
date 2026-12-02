@@ -11,8 +11,8 @@ android {
         applicationId 'com.coachellabooking'
         minSdk 24
         targetSdk 34
-        versionCode 2
-        versionName '1.1-kotlin'
+        versionCode 3
+        versionName '1.2-icon'
     }
 
     buildTypes {

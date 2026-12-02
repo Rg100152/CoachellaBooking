@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- FOSS Android VectorDrawable app icon. No proprietary art. minSdk 24. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+
+    <!-- background -->
+    <path
+        android:fillColor="#111111"
+        android:pathData="M0,0 L64,0 L64,64 L0,64 Z" />
+
+    <!-- ticket -->
+    <path
+        android:fillColor="#F4F4F4"
+        android:pathData="M14,20 h36 v26 h-36 z" />
+
+    <!-- perforation (two notches implied; simple dashed middle line) -->
+    <path
+        android:fillColor="#111111"
+        android:strokeWidth="0"
+        android:pathData="M42,22 h1.5 v2 h-1.5 z M42,26 h1.5 v2 h-1.5 z M42,30 h1.5 v2 h-1.5 z M42,34 h1.5 v2 h-1.5 z M42,38 h1.5 v2 h-1.5 z" />
+
+    <!-- music note head -->
+    <path
+        android:fillColor="#111111"
+        android:pathData="M24,40 a3.2,3.2 0 1 0 0.01,0 z" />
+
+    <!-- stem -->
+    <path
+        android:fillColor="#111111"
+        android:pathData="M26,22 h2.4 v18 h-2.4 z" />
+
+    <!-- flag -->
+    <path
+        android:fillColor="#111111"
+        android:pathData="M28,22 h7 v3 h-5 v11 a3.2,3.2 0 1 1 -2,-3 z" />
+</vector>
