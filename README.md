@@ -85,10 +85,16 @@ Serves `www/` at `/` + JSON API `/api/events`, `/api/events/<id>`, `/api/health`
 
 ## 📦 APK download
 
-**⬇️ [Download app-debug.apk (Kotlin, v1.1-kotlin)](https://github.com/Rg100152/CoachellaBooking/releases/download/v1.1-kotlin/app-debug.apk)**
-· [Release v1.1-kotlin](https://github.com/Rg100152/CoachellaBooking/releases/tag/v1.1-kotlin)
+**⬇️ [Download app-debug.apk (Kotlin + app icon, v1.2-icon)](https://github.com/Rg100152/CoachellaBooking/releases/download/v1.2-icon/app-debug.apk)**
+· [Release v1.2-icon](https://github.com/Rg100152/CoachellaBooking/releases/tag/v1.2-icon)
+· [v1.1-kotlin](https://github.com/Rg100152/CoachellaBooking/releases/tag/v1.1-kotlin)
 · [v1.0 Java shell](https://github.com/Rg100152/CoachellaBooking/releases/tag/v1.0)
 · [All releases](https://github.com/Rg100152/CoachellaBooking/releases)
+
+### 🎨 App icon (APK ke saath)
+<img src="android/logo.svg" width="64" alt="app icon"> <!-- README preview uses logo.svg; Android renders ic_launcher.xml -->
+- **FOSS Android VectorDrawable** app icon `android/app/src/main/res/drawable/ic_launcher.xml`, referenced `android:icon="@drawable/ic_launcher"`; **no proprietary art; no PNG needed**; `minSdk 24`. Verified `res/drawable/ic_launcher.xml` inside built APK.
+- README/badge logo `android/logo.svg`.
 
 - **What it is:** **full, complete installable signed DEBUG APK built with KOTLIN.** `MainActivity.kt` (was Java); `org.jetbrains.kotlin.android` **2.0.0**; **pure-AOSP WebView**; **no Google Play Services**, no proprietary libs; **zero app dependencies**; `versionCode 2` / `versionName 1.1-kotlin`; **~808 KB**; built by `.github/workflows/build-apk.yml` (`gradle clean assembleDebug`, run `46956612106`; verified with `file` + **APK Signing Block** + `AndroidManifest` + `classes.dex`/`classes2.dex`/`classes3.dex` + Kotlin `kotlin/*.kotlin_builtins` + `resources.arsc`).
 - **Rebuild yourself:** `cd android && gradle assembleDebug` (Android SDK + Gradle **8.7**+ + JDK **17**; `gradlew` **not** vendored) **or** `gh workflow run build-apk.yml`. 
