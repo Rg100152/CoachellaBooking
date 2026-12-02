@@ -1,0 +1,38 @@
+# UNVERIFIED scaffold. Not run/tested in this environment.
+# Builds a debug APK on a runner that has an Android SDK.
+# NOTE on FOSS: output APK has no proprietary runtime / no Play Services,
+# but compilation needs an Android SDK + Android Gradle Plugin artifacts
+# (AOSP is open source; verify licensing for your FOSS policy).
+name: build-apk
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin, FOSS)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build debug APK
+        working-directory: android
+        run: gradle assembleDebug   # needs Android SDK on the runner; NOT verified here
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: coachellabooking-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk

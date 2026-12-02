@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">CoachellaBooking</string>
+    <!-- 10.0.2.2 = host machine from Android emulator; change to your server URL. -->
+    <string name="server_url">http://10.0.2.2:5000</string>
+</resources>

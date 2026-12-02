@@ -1,0 +1,5 @@
+// Root build file. Android Gradle Plugin is Apache-2.0 (FOSS).
+// NOTE: Android itself (AOSP) is open source; no Google Play Services used.
+plugins {
+    id 'com.android.application' version '8.5.0' apply false
+}

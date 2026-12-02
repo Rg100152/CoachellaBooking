@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+coachella.db
+static/tickets/*.png
+
+# Android build artifacts
+android/.gradle/
+android/app/build/
+android/build/
+local.properties
+*.apk
